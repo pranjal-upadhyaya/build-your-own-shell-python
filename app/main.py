@@ -20,7 +20,7 @@ def type_func(arg: str):
     if arg in command_list:
         print(f"{arg} is a shell builtin")
     else:
-        print(f"{arg}: command not found")
+        print(f"{arg}: not found")
 
 
 def main():
