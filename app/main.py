@@ -8,6 +8,10 @@ def main():
         command = input()
         if command == "exit 0":
             break
+        if command.startswith("echo "):
+            output = " ".join(command.split(" ")[1:])
+            print(output)
+            continue
         print(f"{command}: command not found")
 
 
