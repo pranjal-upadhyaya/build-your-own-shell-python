@@ -1,6 +1,6 @@
 import sys
-from utilities.builtin_functions import echo_func, exit_func, external_func, type_func, pwd_func
-from utilities.constants import BuiltinCommands
+from app.utilities.builtin_functions import echo_func, exit_func, external_func, type_func, pwd_func
+from app.utilities.constants import BuiltinCommands
 
 
 def main():
