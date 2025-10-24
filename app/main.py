@@ -22,7 +22,6 @@ def type_func(arg: str):
         print(f"{arg} is a shell builtin")
         return
     sys_path = os.environ['PATH']
-    print(sys_path)
 
     paths = sys_path.split(os.pathsep)
 
