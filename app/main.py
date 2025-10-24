@@ -1,4 +1,3 @@
-from os.path import isfile
 import sys
 import os
 
@@ -33,8 +32,19 @@ def type_func(arg: str):
     
     print(f"{arg}: not found")
     return
-    
 
+def external_func(cmd: str, args: list):
+    sys_path = os.environ['PATH']
+
+    paths = sys_path.split(os.pathsep)
+
+    for path in paths:
+        full_path = os.path.join(path, cmd)
+        if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
+            os.execv(full_path, args)
+    
+    print(f"{cmd}: not found")
+    return
 
 def main():
     
@@ -57,7 +67,8 @@ def main():
             type_func(arg_input)
             continue
         else:
-            print(f"{cmd}: command not found")
+            external_func(cmd, args)
+            continue
 
 
 if __name__ == "__main__":
