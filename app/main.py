@@ -33,7 +33,7 @@ def type_func(arg: str):
     print(f"{arg}: not found")
     return
 
-def external_func(cmd: str, args: list):
+def external_func(cmd: str, args: list = []):
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -41,7 +41,9 @@ def external_func(cmd: str, args: list):
     for path in paths:
         full_path = os.path.join(path, cmd)
         if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
-            os.execv(full_path, args)
+            exec_args = [cmd]
+            exec_args.extend(args)
+            os.execv(path, exec_args)
             return
     
     print(f"{cmd}: not found")
