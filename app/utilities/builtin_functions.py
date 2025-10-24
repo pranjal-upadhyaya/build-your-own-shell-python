@@ -1,6 +1,6 @@
 import os
 import subprocess
-from utilities.constants import BuiltinCommands
+from .constants import BuiltinCommands
 
 
 def exit_func(arg: str):
