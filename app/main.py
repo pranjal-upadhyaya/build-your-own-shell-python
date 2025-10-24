@@ -28,7 +28,7 @@ def type_func(arg: str):
     for path in paths:
         full_path = os.path.join(path, arg)
         if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
-            print(f"{arg} is {path}")
+            print(f"{arg} is {full_path}")
             return
     
     print(f"{arg}: not found")
