@@ -21,7 +21,8 @@ def type_func(arg: str):
     if arg in command_list:
         print(f"{arg} is a shell builtin")
         return
-    sys_path = os.path.defpath
+    sys_path = os.environ['PATH']
+    print(sys_path)
 
     paths = sys_path.split(os.pathsep)
 
