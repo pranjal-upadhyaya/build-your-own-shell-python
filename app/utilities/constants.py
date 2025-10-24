@@ -5,3 +5,4 @@ class BuiltinCommands(str, enum.Enum):
     ECHO = "echo"
     TYPE = "type"
     PWD = "pwd"
+    CD = "cd"

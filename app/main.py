@@ -1,5 +1,12 @@
 import sys
-from .utilities.builtin_functions import echo_func, exit_func, external_func, type_func, pwd_func
+from .utilities.builtin_functions import (
+    echo_func, 
+    exit_func, 
+    external_func, 
+    type_func, 
+    pwd_func,
+    cd_func
+)
 from .utilities.constants import BuiltinCommands
 
 
@@ -28,6 +35,10 @@ def main():
                 print(f"{cmd}: command takes 0 args, {len(args)} provided")
             else:
                 pwd_func()
+            continue
+        elif cmd == BuiltinCommands.CD.value:
+            arg_input = " ".join(args)
+            cd_func(arg_input)
             continue
         else:
             external_func(cmd, args)

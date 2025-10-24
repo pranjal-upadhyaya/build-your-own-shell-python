@@ -54,3 +54,12 @@ def pwd_func():
     cwd = os.getcwd()
     print(cwd)
     return
+
+def cd_func(arg: str):
+    if not arg:
+        return
+    try:
+        os.chdir(arg)
+    except:
+        print(f"cd: {arg}: No such file or directory")
+    return
