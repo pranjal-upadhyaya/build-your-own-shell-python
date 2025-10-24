@@ -43,7 +43,7 @@ def external_func(cmd: str, args: list = []):
         if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
             exec_args = [cmd]
             exec_args.extend(args)
-            os.execv(path, exec_args)
+            os.execv(full_path, exec_args)
             return
     
     print(f"{cmd}: not found")
