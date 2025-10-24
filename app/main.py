@@ -1,3 +1,4 @@
+from os.path import isfile
 import sys
 import os
 
@@ -19,8 +20,20 @@ def echo_func(args: list):
 def type_func(arg: str):
     if arg in command_list:
         print(f"{arg} is a shell builtin")
-    else:
-        print(f"{arg}: not found")
+        return
+    sys_path = os.path.defpath
+
+    paths = sys_path.split(os.pathsep)
+
+    for path in paths:
+        full_path = os.path.join(path, arg)
+        if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
+            print(f"{arg} is {path}")
+            return
+    
+    print(f"{arg}: not found")
+    return
+    
 
 
 def main():
