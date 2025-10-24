@@ -49,3 +49,8 @@ def external_func(cmd: str, args: list = []):
     
     print(f"{cmd}: not found")
     return
+
+def pwd_func():
+    cwd = os.getcwd()
+    print(cwd)
+    return
