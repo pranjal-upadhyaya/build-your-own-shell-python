@@ -14,7 +14,7 @@ def exit_func(arg: str):
 
 def echo_func(args: list):
     reconstructed_arg = " ".join(args)
-    output = echo_arg_parser(reconstructed_arg)
+    output = arg_parser(reconstructed_arg)
     print(output)
 
 def type_func(arg: str):
@@ -37,6 +37,8 @@ def type_func(arg: str):
     return
 
 def external_func(cmd: str, args: list = []):
+    reconstructed_arg = " ".join(args)
+    parsed_arg = arg_parser(reconstructed_arg)
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -45,7 +47,7 @@ def external_func(cmd: str, args: list = []):
         full_path = os.path.join(path, cmd)
         if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
             exec_args = [full_path]
-            exec_args.extend(args)
+            exec_args.append(parsed_arg)
             subprocess.call(exec_args)
             return
     
@@ -93,7 +95,7 @@ def path_parser(arg: str):
 
     return wd
 
-def echo_arg_parser(input: str):
+def arg_parser(input: str):
     
     output_str_list = []
 
