@@ -1,3 +1,4 @@
+from contextlib import redirect_stderr, redirect_stdout
 import os
 import sys
 import subprocess
@@ -12,18 +13,34 @@ def exit_func(arg: str):
     else:
         print(f"exit: invalid arg {arg} for command")
 
-def echo_func(args: list, stdout_filename: str | None = None):
+def echo_func(args: list, stdout_filename: str | None = None, stderr_filename: str | None = None):
     original_stdout = sys.stdout
+    original_stderr = sys.stderr
     reconstructed_arg = " ".join(args)
+
+    stdout_redirected = False
+    stderr_redirected = False
     
+    stdout = sys.stdout
+    stderr = sys.stderr
     if stdout_filename:
-        with  open(stdout_filename, 'w') as f:
-            sys.stdout = f
-            print(reconstructed_arg)
+        stdout = open(stdout_filename, 'w')
+        stdout_redirected = True
+        sys.stdout = stdout
+    if stderr_filename:
+        stderr = open(stderr_filename, 'w')
+        stderr_redirected = True
+        sys.stderr = stderr
+    
+    print(reconstructed_arg)
+    
+    if stdout_redirected:
         sys.stdout = original_stdout
-    else:
-        print(reconstructed_arg)
-    # print(reconstructed_arg)
+    if stderr_redirected:
+        sys.stderr = original_stderr
+
+    return
+
 
 def type_func(arg: str):
     command_list = [command.value for command in BuiltinCommands]
@@ -44,7 +61,7 @@ def type_func(arg: str):
     print(f"{arg}: not found")
     return
 
-def external_func(cmd: str, args: list = [], stdout_filename: str | None = None):
+def external_func(cmd: str, args: list = [], stdout_filename: str | None = None, stderr_filename: str | None = None):
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -54,11 +71,18 @@ def external_func(cmd: str, args: list = [], stdout_filename: str | None = None)
         if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
             exec_args = [cmd]
             exec_args.extend(args)
+            stdout = None
+            stderr = None
             if stdout_filename:
-                with open(stdout_filename, 'w') as f:
-                    subprocess.call(exec_args, stdout=f)
-            else:
-                subprocess.call(exec_args)
+                stdout = open(stdout_filename, 'w')
+            if stderr_filename:
+                stderr = open(stderr_filename, 'w')
+            subprocess.call(exec_args, stdout=stdout, stderr=stderr)
+            
+            if stdout:
+                stdout.close()
+            if stderr:
+                stderr.close()
             return
     
     print(f"{cmd}: not found")

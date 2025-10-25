@@ -23,19 +23,30 @@ def main():
         args = command_args_list
         # print(f"args: {args}")
 
-        redirect_file = None
-        redirection_index = None
+        stdout = None
+        stdout_index = None
+
+        stderr = None
+        stderr_index = None
         
         for index in range(len(args)):
             if args[index] == ">" or args[index] == "1>":
-                redirection_index = index
-                break
+                stdout_index = index
+            elif args[index] == "2>":
+                stderr_index = index
             else:
                 continue
 
-        if redirection_index is not None:
-            redirect_file = args[redirection_index+1]
-            args = args[:redirection_index]
+        if stderr_index is not None and stdout_index is not None:
+            print(f"Support for redirecting stdout and stderr are not supported within the same command")
+        elif stdout_index is not None and stderr_index is None:
+            stdout = args[stdout_index+1]
+            args = args[:stdout_index]
+        elif stderr_index is not None and stdout_index is None:
+            stderr = args[stderr_index+1]
+            args = args[:stderr_index]
+        else:
+            pass
 
         
         parsed_arg_str = " ".join(args)
@@ -43,7 +54,7 @@ def main():
         if cmd == BuiltinCommands.EXIT.value:
             exit_func(parsed_arg_str)
         elif cmd == BuiltinCommands.ECHO.value:
-            echo_func(args, redirect_file)
+            echo_func(args, stdout, stderr)
             continue
         elif cmd == BuiltinCommands.TYPE.value:
             type_func(parsed_arg_str)
@@ -58,7 +69,7 @@ def main():
             cd_func(parsed_arg_str)
             continue
         else:
-            external_func(cmd, args, redirect_file)
+            external_func(cmd, args, stdout, stderr)
             continue
 
 
