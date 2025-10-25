@@ -87,4 +87,6 @@ def path_parser(arg: str):
         else:
             wd = os.sep.join([wd, element])
 
+    wd = wd.replace("//", "/")
+
     return wd
