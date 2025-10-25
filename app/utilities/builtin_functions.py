@@ -43,10 +43,10 @@ def external_func(cmd: str, args: list = []):
 
     for path in paths:
         full_path = os.path.join(path, cmd)
-        if os.path.isfile(full_path) and os.access(path = full_path, mode = os.X_OK):
-            exec_args = [cmd]
+        if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
+            exec_args = [full_path]
             exec_args.extend(args)
-            subprocess.call(cwd=path, args=exec_args)
+            subprocess.call(exec_args)
             return
     
     print(f"{cmd}: not found")
@@ -127,19 +127,5 @@ def echo_arg_parser(input: str):
     output_str = "".join(output_str_list)
 
     return output_str
-    # for arg in args:
-    #     quote_split = arg.split('')
-    #     if len(quote_split) == 1 and quote_enabled is False:
-    #         if arg != "":
-    #             output_str_list.append(quote_split[0])
-    #         else:
-    #             continue
-    #     elif len(quote_split) == 1 and quote_enabled is True:
-    #         output_str_list.append(quote_split[0])
-    #     elif len(quote_split) != 1:
-    #         for quoted_str in quote_split:
-    #             if quoted_str == "" and quote_enabled is False:
-    #                 quote_enabled = True
-    #             if quoted_str == "" and quote_enabled is True:
 
                 
