@@ -97,53 +97,48 @@ def arg_parser(input: str | None):
     if not input:
         return []
 
-    cleaned_input = input.replace("''", "")
-
     parser_arg_list = []
 
-    char_list = list(cleaned_input)
+    char_list = list(input)
 
     quote_enabled = False
 
+    quote_char_list = ("'", '"')
+    quote_char = ""
+
     cur_arg = ""
-    prev_char = ""
 
     for char in char_list:
         if char == " " and quote_enabled is False:
             if cur_arg:
                 parser_arg_list.append(cur_arg)
             cur_arg = ""
-            prev_char = char
             continue
         elif char == " " and quote_enabled is True:
             cur_arg += char
-            prev_char = char
             continue
-        elif char == "'" and quote_enabled is True:
-            quote_enabled = False
-            if cur_arg:
-                parser_arg_list.append(cur_arg)
-            cur_arg = ""
-            prev_char = char
+        elif char in quote_char_list and quote_enabled is True:
+            if char == quote_char:
+                quote_enabled = False
+            else:
+                cur_arg += char
+            # if cur_arg:
+            #     parser_arg_list.append(cur_arg)
+            # cur_arg = ""
             continue
-        elif char == "'" and quote_enabled is False:
+        elif char in quote_char_list and quote_enabled is False:
+            quote_char = char
             quote_enabled = True
-            if cur_arg:
-                parser_arg_list.append(cur_arg)
-            cur_arg = ""
-            prev_char = char
+            # if cur_arg:
+            #     parser_arg_list.append(cur_arg)
+            # cur_arg = ""
             continue
         else:
             cur_arg += char
-            prev_char = char
             continue
     
-    if cur_arg and quote_enabled:
+    if cur_arg:
         parser_arg_list.append(cur_arg)
-    if cur_arg and not quote_enabled:
-        trimmed_arg = trim_arg(cur_arg)
-        if trimmed_arg:
-            parser_arg_list.append(trimmed_arg)
 
     return parser_arg_list
 
