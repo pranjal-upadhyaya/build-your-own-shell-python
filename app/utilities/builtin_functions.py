@@ -1,5 +1,5 @@
 import os
-import re
+import sys
 import subprocess
 from .constants import BuiltinCommands
 
@@ -12,9 +12,18 @@ def exit_func(arg: str):
     else:
         print(f"exit: invalid arg {arg} for command")
 
-def echo_func(args: list):
+def echo_func(args: list, stdout_filename: str | None = None):
+    original_stdout = sys.stdout
     reconstructed_arg = " ".join(args)
-    print(reconstructed_arg)
+    
+    if stdout_filename:
+        with  open(stdout_filename, 'w') as f:
+            sys.stdout = f
+            print(reconstructed_arg)
+        sys.stdout = original_stdout
+    else:
+        print(reconstructed_arg)
+    # print(reconstructed_arg)
 
 def type_func(arg: str):
     command_list = [command.value for command in BuiltinCommands]
@@ -35,7 +44,7 @@ def type_func(arg: str):
     print(f"{arg}: not found")
     return
 
-def external_func(cmd: str, args: list = []):
+def external_func(cmd: str, args: list = [], stdout_filename: str | None = None):
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -45,7 +54,11 @@ def external_func(cmd: str, args: list = []):
         if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
             exec_args = [cmd]
             exec_args.extend(args)
-            subprocess.call(exec_args)
+            if stdout_filename:
+                with open(stdout_filename, 'w') as f:
+                    subprocess.call(exec_args, stdout=f)
+            else:
+                subprocess.call(exec_args)
             return
     
     print(f"{cmd}: not found")

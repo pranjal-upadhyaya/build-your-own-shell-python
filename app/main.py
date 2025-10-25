@@ -21,13 +21,29 @@ def main():
         cmd = command_args_list.pop(0)
         
         args = command_args_list
+        # print(f"args: {args}")
+
+        redirect_file = None
+        redirection_index = None
+        
+        for index in range(len(args)):
+            if args[index] == ">" or args[index] == "1>":
+                redirection_index = index
+                break
+            else:
+                continue
+
+        if redirection_index is not None:
+            redirect_file = args[redirection_index+1]
+            args = args[:redirection_index]
+
         
         parsed_arg_str = " ".join(args)
 
         if cmd == BuiltinCommands.EXIT.value:
             exit_func(parsed_arg_str)
         elif cmd == BuiltinCommands.ECHO.value:
-            echo_func(args)
+            echo_func(args, redirect_file)
             continue
         elif cmd == BuiltinCommands.TYPE.value:
             type_func(parsed_arg_str)
@@ -42,7 +58,7 @@ def main():
             cd_func(parsed_arg_str)
             continue
         else:
-            external_func(cmd, args)
+            external_func(cmd, args, redirect_file)
             continue
 
 
