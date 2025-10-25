@@ -72,7 +72,9 @@ def path_parser(arg: str):
     path_elements = arg.split(os.sep)
 
     for element in path_elements:
-        if element == ".":
+        if element == "~":
+            wd = os.environ['HOME']
+        elif element == ".":
             wd = os.getcwd()
         elif element == "..":
             temp_path_elements = wd.split(os.sep)
