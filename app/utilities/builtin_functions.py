@@ -67,7 +67,7 @@ def cd_func(arg: str):
 
 def path_parser(arg: str):
 
-    wd = os.getcwd()
+    wd = ""
 
     path_elements = arg.split(os.sep)
 
@@ -77,9 +77,10 @@ def path_parser(arg: str):
         elif element == ".":
             wd = os.getcwd()
         elif element == "..":
+            wd = os.getcwd()
             temp_path_elements = wd.split(os.sep)
             wd = os.sep.join(temp_path_elements[:-1])
         else:
-            wd = os.path.join(wd, element)
+            wd = os.sep.join([wd, element])
 
     return wd
