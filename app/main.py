@@ -5,7 +5,8 @@ from .utilities.builtin_functions import (
     external_func, 
     type_func, 
     pwd_func,
-    cd_func
+    cd_func,
+    arg_parser
 )
 from .utilities.constants import BuiltinCommands
 
@@ -15,33 +16,39 @@ def main():
     while True:
         sys.stdout.write("$ ")
         command_with_args = input()
-        command_args_list = command_with_args.split(" ")
+        command_args_list = command_with_args.split(" ", maxsplit=1)
         
         cmd = command_args_list[0]
-        args = command_args_list[1:]
+        args = None
+        if len(command_args_list) == 1:
+            pass
+        elif len(command_args_list) == 2:
+            args = command_args_list[-1]
+        else:
+            print("Too many arguments")
+        
+        parsed_args = arg_parser(args)
+        parsed_arg_str = " ".join(parsed_args)
 
         if cmd == BuiltinCommands.EXIT.value:
-            arg_input = " ".join(args)
-            exit_func(arg_input)
+            exit_func(parsed_arg_str)
         elif cmd == BuiltinCommands.ECHO.value:
-            echo_func(args)
+            echo_func(parsed_args)
             continue
         elif cmd == BuiltinCommands.TYPE.value:
-            arg_input = " ".join(args)
-            type_func(arg_input)
+            type_func(parsed_arg_str)
             continue
         elif cmd == BuiltinCommands.PWD.value:
-            if args:
+            if parsed_args:
                 print(f"{cmd}: command takes 0 args, {len(args)} provided")
             else:
                 pwd_func()
             continue
         elif cmd == BuiltinCommands.CD.value:
-            arg_input = " ".join(args)
-            cd_func(arg_input)
+            cd_func(parsed_arg_str)
             continue
         else:
-            external_func(cmd, args)
+            external_func(cmd, parsed_args)
             continue
 
 

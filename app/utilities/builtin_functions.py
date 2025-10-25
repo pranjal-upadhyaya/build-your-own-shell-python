@@ -14,8 +14,7 @@ def exit_func(arg: str):
 
 def echo_func(args: list):
     reconstructed_arg = " ".join(args)
-    output = arg_parser(reconstructed_arg)
-    print(output)
+    print(reconstructed_arg)
 
 def type_func(arg: str):
     command_list = [command.value for command in BuiltinCommands]
@@ -37,8 +36,6 @@ def type_func(arg: str):
     return
 
 def external_func(cmd: str, args: list = []):
-    reconstructed_arg = " ".join(args)
-    parsed_arg = arg_parser(reconstructed_arg)
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -46,8 +43,8 @@ def external_func(cmd: str, args: list = []):
     for path in paths:
         full_path = os.path.join(path, cmd)
         if os.path.isfile(full_path) and os.access(full_path, os.X_OK):
-            exec_args = [full_path]
-            exec_args.append(parsed_arg)
+            exec_args = [cmd]
+            exec_args.extend(args)
             subprocess.call(exec_args)
             return
     
@@ -95,39 +92,65 @@ def path_parser(arg: str):
 
     return wd
 
-def arg_parser(input: str):
-    
-    output_str_list = []
+def arg_parser(input: str | None):
 
-    arg_list = list(input)
+    if not input:
+        return []
+
+    cleaned_input = input.replace("''", "")
+
+    parser_arg_list = []
+
+    char_list = list(cleaned_input)
 
     quote_enabled = False
 
-    prev_arg = ""
+    cur_arg = ""
+    prev_char = ""
 
-    for arg in arg_list:
-        if arg == " " and prev_arg == " " and quote_enabled is False:
-            prev_arg = arg
+    for char in char_list:
+        if char == " " and quote_enabled is False:
+            if cur_arg:
+                parser_arg_list.append(cur_arg)
+            cur_arg = ""
+            prev_char = char
             continue
-        elif arg == " " and prev_arg == " " and quote_enabled is True:
-            output_str_list.append(arg)
-            prev_arg = arg
+        elif char == " " and quote_enabled is True:
+            cur_arg += char
+            prev_char = char
             continue
-        elif arg == "'" and quote_enabled is True:
+        elif char == "'" and quote_enabled is True:
             quote_enabled = False
-            prev_arg = arg
+            if cur_arg:
+                parser_arg_list.append(cur_arg)
+            cur_arg = ""
+            prev_char = char
             continue
-        elif arg == "'" and quote_enabled is False:
+        elif char == "'" and quote_enabled is False:
             quote_enabled = True
-            prev_arg = arg
+            if cur_arg:
+                parser_arg_list.append(cur_arg)
+            cur_arg = ""
+            prev_char = char
             continue
         else:
-            output_str_list.append(arg)
-            prev_arg = arg
+            cur_arg += char
+            prev_char = char
             continue
+    
+    if cur_arg and quote_enabled:
+        parser_arg_list.append(cur_arg)
+    if cur_arg and not quote_enabled:
+        trimmed_arg = trim_arg(cur_arg)
+        if trimmed_arg:
+            parser_arg_list.append(trimmed_arg)
 
-    output_str = "".join(output_str_list)
+    return parser_arg_list
 
-    return output_str
-
+def trim_arg(arg: str):
+    if arg.startswith(" "):
+        arg = arg.removeprefix(" ")
+    if arg.endswith(" "):
+        arg = arg.removesuffix(" ")
+    return arg
                 
