@@ -58,8 +58,26 @@ def pwd_func():
 def cd_func(arg: str):
     if not arg:
         return
+    parsed_path = path_parser(arg)
     try:
-        os.chdir(arg)
+        os.chdir(parsed_path)
     except:
-        print(f"cd: {arg}: No such file or directory")
+        print(f"cd: {parsed_path}: No such file or directory")
     return
+
+def path_parser(arg: str):
+
+    wd = os.getcwd()
+
+    path_elements = arg.split(os.sep)
+
+    for element in path_elements:
+        if element == ".":
+            wd = os.getcwd()
+        elif element == "..":
+            temp_path_elements = wd.split(os.sep)
+            wd = os.sep.join(temp_path_elements[:-1])
+        else:
+            wd = os.path.join(wd, element)
+
+    return wd
