@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 from .constants import BuiltinCommands
 
@@ -12,7 +13,8 @@ def exit_func(arg: str):
         print(f"exit: invalid arg {arg} for command")
 
 def echo_func(args: list):
-    output = " ".join(args)
+    reconstructed_arg = " ".join(args)
+    output = echo_arg_parser(reconstructed_arg)
     print(output)
 
 def type_func(arg: str):
@@ -90,3 +92,54 @@ def path_parser(arg: str):
     wd = wd.replace("//", "/")
 
     return wd
+
+def echo_arg_parser(input: str):
+    
+    output_str_list = []
+
+    arg_list = list(input)
+
+    quote_enabled = False
+
+    prev_arg = ""
+
+    for arg in arg_list:
+        if arg == " " and prev_arg == " " and quote_enabled is False:
+            prev_arg = arg
+            continue
+        elif arg == " " and prev_arg == " " and quote_enabled is True:
+            output_str_list.append(arg)
+            prev_arg = arg
+            continue
+        elif arg == "'" and quote_enabled is True:
+            quote_enabled = False
+            prev_arg = arg
+            continue
+        elif arg == "'" and quote_enabled is False:
+            quote_enabled = True
+            prev_arg = arg
+            continue
+        else:
+            output_str_list.append(arg)
+            prev_arg = arg
+            continue
+
+    output_str = "".join(output_str_list)
+
+    return output_str
+    # for arg in args:
+    #     quote_split = arg.split('')
+    #     if len(quote_split) == 1 and quote_enabled is False:
+    #         if arg != "":
+    #             output_str_list.append(quote_split[0])
+    #         else:
+    #             continue
+    #     elif len(quote_split) == 1 and quote_enabled is True:
+    #         output_str_list.append(quote_split[0])
+    #     elif len(quote_split) != 1:
+    #         for quoted_str in quote_split:
+    #             if quoted_str == "" and quote_enabled is False:
+    #                 quote_enabled = True
+    #             if quoted_str == "" and quote_enabled is True:
+
+                
