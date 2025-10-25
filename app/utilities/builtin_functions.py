@@ -80,6 +80,8 @@ def path_parser(arg: str):
             else:
                 wd = wd
         elif element == "..":
+            if not wd:
+                wd = os.getcwd()
             temp_path_elements = wd.split(os.sep)
             wd = os.sep.join(temp_path_elements[:-1])
         else:
