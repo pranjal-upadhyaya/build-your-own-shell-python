@@ -125,8 +125,15 @@ def arg_parser(input: str | None):
             continue
         elif char in quote_char_list and quote_enabled is True:
             if char == quote_char:
-                quote_enabled = False
+                if not escape_triggered:
+                    quote_enabled = False
+                else:
+                    cur_arg += char
+                    escape_triggered = False
             else:
+                if escape_triggered:
+                    cur_arg += "\\"
+                    escape_triggered = False
                 cur_arg += char
             continue
         elif char in quote_char_list and quote_enabled is False:
@@ -138,7 +145,14 @@ def arg_parser(input: str | None):
                 cur_arg += char
                 escape_triggered = False
         elif char == escape_char and quote_enabled is True:
-            cur_arg += char
+            if quote_char == "'":
+                cur_arg += char
+            else:
+                if escape_triggered is False:
+                    escape_triggered = True
+                else:
+                    cur_arg += char
+                    escape_triggered = False
         elif char == escape_char and quote_enabled is False:
             if escape_triggered == False:
                 escape_triggered = True
@@ -147,7 +161,10 @@ def arg_parser(input: str | None):
                 escape_triggered = False
             continue
         else:
-            if escape_triggered:
+            if escape_triggered and not quote_enabled:
+                escape_triggered = False
+            elif escape_triggered and quote_enabled:
+                cur_arg += "\\"
                 escape_triggered = False
             cur_arg += char
             continue
