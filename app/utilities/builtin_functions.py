@@ -104,15 +104,21 @@ def arg_parser(input: str | None):
     quote_enabled = False
 
     quote_char_list = ("'", '"')
+    escape_char = "\\"
+    escape_triggered = False
     quote_char = ""
 
     cur_arg = ""
 
     for char in char_list:
         if char == " " and quote_enabled is False:
-            if cur_arg:
-                parser_arg_list.append(cur_arg)
-            cur_arg = ""
+            if not escape_triggered:
+                if cur_arg:
+                    parser_arg_list.append(cur_arg)
+                cur_arg = ""
+            else:
+                cur_arg += char
+                escape_triggered = False
             continue
         elif char == " " and quote_enabled is True:
             cur_arg += char
@@ -122,18 +128,27 @@ def arg_parser(input: str | None):
                 quote_enabled = False
             else:
                 cur_arg += char
-            # if cur_arg:
-            #     parser_arg_list.append(cur_arg)
-            # cur_arg = ""
             continue
         elif char in quote_char_list and quote_enabled is False:
-            quote_char = char
-            quote_enabled = True
-            # if cur_arg:
-            #     parser_arg_list.append(cur_arg)
-            # cur_arg = ""
+            if not escape_triggered:
+                quote_char = char
+                quote_enabled = True
+                continue
+            else:
+                cur_arg += char
+                escape_triggered = False
+        elif char == escape_char and quote_enabled is True:
+            cur_arg += char
+        elif char == escape_char and quote_enabled is False:
+            if escape_triggered == False:
+                escape_triggered = True
+            else:
+                cur_arg += char
+                escape_triggered = False
             continue
         else:
+            if escape_triggered:
+                escape_triggered = False
             cur_arg += char
             continue
     
