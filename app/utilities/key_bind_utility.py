@@ -17,6 +17,7 @@ def get_matching_cmd(text: str, state: int):
     # print(state)
 
     if not matching_cmds:
+        print("\x07")
         return None
 
     if state < len(matching_cmds):
