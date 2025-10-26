@@ -25,15 +25,23 @@ def main():
 
         stdout = None
         stdout_index = None
+        stdout_mode = "w"
 
         stderr = None
         stderr_index = None
+        stderr_mode = "w"
         
         for index in range(len(args)):
             if args[index] == ">" or args[index] == "1>":
                 stdout_index = index
             elif args[index] == "2>":
                 stderr_index = index
+            elif args[index] == ">>" or args[index] == "1>>":
+                stdout_index = index
+                stdout_mode = "a"
+            elif args[index] == "2>>":
+                stderr_index = index
+                stderr_mode = "a"
             else:
                 continue
 
@@ -54,7 +62,7 @@ def main():
         if cmd == BuiltinCommands.EXIT.value:
             exit_func(parsed_arg_str)
         elif cmd == BuiltinCommands.ECHO.value:
-            echo_func(args, stdout, stderr)
+            echo_func(args, stdout, stderr, stdout_mode, stderr_mode)
             continue
         elif cmd == BuiltinCommands.TYPE.value:
             type_func(parsed_arg_str)
@@ -69,7 +77,7 @@ def main():
             cd_func(parsed_arg_str)
             continue
         else:
-            external_func(cmd, args, stdout, stderr)
+            external_func(cmd, args, stdout, stderr, stdout_mode, stderr_mode)
             continue
 
 

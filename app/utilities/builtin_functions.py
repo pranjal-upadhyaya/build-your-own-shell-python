@@ -13,7 +13,7 @@ def exit_func(arg: str):
     else:
         print(f"exit: invalid arg {arg} for command")
 
-def echo_func(args: list, stdout_filename: str | None = None, stderr_filename: str | None = None):
+def echo_func(args: list, stdout_filename: str | None = None, stderr_filename: str | None = None, stdout_mode: str = "w", stderr_mode: str = "w"):
     original_stdout = sys.stdout
     original_stderr = sys.stderr
     reconstructed_arg = " ".join(args)
@@ -24,11 +24,11 @@ def echo_func(args: list, stdout_filename: str | None = None, stderr_filename: s
     stdout = sys.stdout
     stderr = sys.stderr
     if stdout_filename:
-        stdout = open(stdout_filename, 'w')
+        stdout = open(stdout_filename, stdout_mode)
         stdout_redirected = True
         sys.stdout = stdout
     if stderr_filename:
-        stderr = open(stderr_filename, 'w')
+        stderr = open(stderr_filename, stderr_mode)
         stderr_redirected = True
         sys.stderr = stderr
     
@@ -61,7 +61,7 @@ def type_func(arg: str):
     print(f"{arg}: not found")
     return
 
-def external_func(cmd: str, args: list = [], stdout_filename: str | None = None, stderr_filename: str | None = None):
+def external_func(cmd: str, args: list = [], stdout_filename: str | None = None, stderr_filename: str | None = None, stdout_mode: str = "w", stderr_mode: str = "w"):
     sys_path = os.environ['PATH']
 
     paths = sys_path.split(os.pathsep)
@@ -74,9 +74,9 @@ def external_func(cmd: str, args: list = [], stdout_filename: str | None = None,
             stdout = None
             stderr = None
             if stdout_filename:
-                stdout = open(stdout_filename, 'w')
+                stdout = open(stdout_filename, stdout_mode)
             if stderr_filename:
-                stderr = open(stderr_filename, 'w')
+                stderr = open(stderr_filename, stderr_mode)
             subprocess.call(exec_args, stdout=stdout, stderr=stderr)
             
             if stdout:
