@@ -1,6 +1,5 @@
 import sys
 import readline
-import rlcompleter
 
 from .utilities.key_bind_utility import get_matching_cmd
 from .utilities.builtin_functions import (
@@ -18,6 +17,7 @@ from .utilities.constants import BuiltinCommands
 readline.set_completer(get_matching_cmd)
 readline.set_completer_delims(' ')
 readline.parse_and_bind('tab: complete')
+# readline.parse_and_bind('"\C-i": complete')
 
 def main():
     
